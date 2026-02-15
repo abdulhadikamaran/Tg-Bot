@@ -22,14 +22,15 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Message Builders
 # ---------------------------------------------------------------------------
-def build_stealth_message(members: List[Dict[str, Any]]) -> str:
+def build_stealth_message(members: List[Dict[str, Any]], custom_text: str = "") -> str:
     """
     Build a "Trojan Horse" HTML message.
 
-    Format:  🔔 <a href="tg://user?id=X">\u200b</a> ...
+    Format:  � custom_text <a href="tg://user?id=X">\u200b</a> ...
 
     Args:
-        members: list of dicts with at least 'user_id' key.
+        members:     list of dicts with at least 'user_id' key.
+        custom_text: optional visible text to include beside the �.
 
     Returns:
         HTML-formatted string ready to send with parse_mode=HTML.
@@ -38,7 +39,9 @@ def build_stealth_message(members: List[Dict[str, Any]]) -> str:
         f'<a href="tg://user?id={m["user_id"]}">\u200b</a>'
         for m in members
     )
-    return f"🔔{tags}"
+    if custom_text:
+        return f"� {custom_text}{tags}"
+    return f"�{tags}"
 
 
 def build_visible_fallback(members: List[Dict[str, Any]]) -> str:
@@ -53,7 +56,7 @@ def build_visible_fallback(members: List[Dict[str, Any]]) -> str:
             parts.append(f"@{m['username']}")
         else:
             parts.append(m["first_name"])
-    return "📢 " + " ".join(parts)
+    return "📣 " + " ".join(parts)
 
 
 # ---------------------------------------------------------------------------
@@ -63,6 +66,7 @@ async def send_mentions(
     bot: Bot,
     chat_id: int,
     members: List[Dict[str, Any]],
+    custom_text: str = "",
     delete_after: bool = False,
 ) -> int:
     """
@@ -72,6 +76,7 @@ async def send_mentions(
         bot:          The Telegram Bot instance.
         chat_id:      Target group chat ID.
         members:      List of member dicts (user_id, username, first_name).
+        custom_text:  Visible text to show beside � (only in first batch).
         delete_after: If True, delete each batch message after sending
                       (notification already delivered).
 
@@ -89,8 +94,10 @@ async def send_mentions(
 
     sent_count = 0
 
-    for batch in batches:
-        html = build_stealth_message(batch)
+    for i, batch in enumerate(batches):
+        # Include custom text only in the first batch message
+        text = custom_text if i == 0 else ""
+        html = build_stealth_message(batch, custom_text=text)
 
         try:
             msg = await bot.send_message(

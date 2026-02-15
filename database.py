@@ -1,11 +1,11 @@
 """
 SQLite database module for the Telegram Group Mention Bot.
-Handles all persistent storage of group members.
+Handles all persistent storage of group members and group settings.
 """
 
 import sqlite3
 from datetime import datetime
-from typing import List, Tuple, Optional
+from typing import List, Optional
 
 from config import DATABASE_PATH
 
@@ -21,7 +21,7 @@ def _get_connection() -> sqlite3.Connection:
 # Initialization
 # ---------------------------------------------------------------------------
 def init_db() -> None:
-    """Create the members table if it does not exist."""
+    """Create the members and group_settings tables if they do not exist."""
     conn = _get_connection()
     conn.execute("""
         CREATE TABLE IF NOT EXISTS members (
@@ -34,12 +34,48 @@ def init_db() -> None:
             PRIMARY KEY (user_id, chat_id)
         )
     """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS group_settings (
+            chat_id       INTEGER PRIMARY KEY,
+            admin_only    BOOLEAN DEFAULT 1
+        )
+    """)
     conn.commit()
     conn.close()
 
 
 # ---------------------------------------------------------------------------
-# CRUD Operations
+# Group Settings
+# ---------------------------------------------------------------------------
+def get_admin_only(chat_id: int) -> bool:
+    """Return True if @everyone is restricted to admins only (default)."""
+    conn = _get_connection()
+    row = conn.execute(
+        "SELECT admin_only FROM group_settings WHERE chat_id = ?", (chat_id,)
+    ).fetchone()
+    conn.close()
+    if row is None:
+        return True  # Default: admin-only
+    return bool(row["admin_only"])
+
+
+def set_admin_only(chat_id: int, admin_only: bool) -> None:
+    """Set the @everyone permission mode for a group."""
+    conn = _get_connection()
+    conn.execute(
+        """
+        INSERT INTO group_settings (chat_id, admin_only)
+        VALUES (?, ?)
+        ON CONFLICT(chat_id) DO UPDATE SET admin_only = excluded.admin_only
+        """,
+        (chat_id, int(admin_only)),
+    )
+    conn.commit()
+    conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Member CRUD
 # ---------------------------------------------------------------------------
 def upsert_member(
     user_id: int,

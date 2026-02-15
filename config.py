@@ -24,7 +24,6 @@ if not BOT_TOKEN:
 # ---------------------------------------------------------------------------
 BATCH_SIZE: int = 10          # Users per stealth message
 BATCH_DELAY: float = 2.5     # Seconds between batches (flood-control safety)
-COOLDOWN_SECONDS: int = 300   # 5-minute cooldown for /all command
 
 # ---------------------------------------------------------------------------
 # Database
