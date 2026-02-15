@@ -15,6 +15,7 @@ Auto-setup: When the bot joins a group it automatically fetches admins,
              sends the opt-in button, and pins it.
 """
 
+import asyncio
 import logging
 import re
 
@@ -84,11 +85,15 @@ async def _is_owner(bot: Bot, chat_id: int, user_id: int) -> bool:
 async def _send_optin_button(bot: Bot, chat_id: int) -> None:
     """Send the opt-in inline button and try to pin it."""
     keyboard = InlineKeyboardMarkup(
-        [[InlineKeyboardButton("📣 ئاگاداریەکان چالاک بکە", callback_data="optin")]]
+        [[InlineKeyboardButton("✨ ئاگاداریەکان چالاک بکە ✨", callback_data="optin")]]
     )
     msg = await bot.send_message(
         chat_id=chat_id,
-        text="📣 <b>دوگمەکە دابگرە بۆ ئەوەی ئاگاداری گرووپ وەربگریت!</b>",
+        text=(
+            "✨ <b>بەخێربێیت بۆ گرووپ!</b> ✨\n\n"
+            "📣 دوگمەکە دابگرە بۆ وەرگرتنی\n"
+            "ئاگاداریە گرنگەکان 👇"
+        ),
         reply_markup=keyboard,
         parse_mode="HTML",
     )
@@ -147,7 +152,11 @@ async def setup_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
 
     if not await _is_admin(ctx.bot, chat.id, user.id):
         if update.message:
-            await update.message.reply_text("⛔ تەنها ئەدمینەکان دەتوانن /setup بەکاربهێنن.")
+            await update.message.reply_text(
+                "🚫 <b>دەستت پێ ناگات!</b>\n\n"
+                "⛔ تەنها ئەدمینەکان دەتوانن ئەم فەرمانە بەکاربهێنن.",
+                parse_mode="HTML",
+            )
         return
 
     await _send_optin_button(ctx.bot, chat.id)
@@ -160,14 +169,24 @@ async def help_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     """Show help message in Kurdish Sorani."""
     if update.message:
         await update.message.reply_text(
-            "📣 <b>یارمەتی بۆت</b>\n\n"
-            "• <code>@everyone</code> — ئاگادارکردنەوەی هەموو ئەندامەکان\n"
-            "   نموونە: <code>@everyone وەرن پابجی!</code>\n\n"
-            "• /setup — دووبارە ناردنی دوگمەی تۆمارکردن\n"
-            "• /stats — ئامارەکانی گرووپ\n"
-            "• /settings — ڕێکخستنی مۆڵەتی @everyone\n"
-            "   (تەنها ئەدمین یان هەموو ئەندامەکان)\n\n"
-            "• /help — ئەم پەیامە",
+            "📣 <b>بۆتی ئاگادارکردنەوە</b>\n\n"
+            "⚡ <b>فەرمانەکان:</b>\n\n"
+            "1️⃣ <b>بانگکردنی هەمووان</b>\n"
+            "<code>@everyone</code>\n\n"
+            "2️⃣ <b>ئاماری گرووپ</b>\n"
+            "<code>/stats</code>\n\n"
+            "3️⃣ <b>ڕێکخستنی مۆڵەت</b>\n"
+            "<code>/settings</code>\n\n"
+            "4️⃣ <b>دووبارە ناردنی دوگمەی تۆمارکردن</b>\n"
+            "<code>/setup</code>\n\n"
+            "5️⃣ <b>لیستی ئەندامە تۆمارکراوەکان</b>\n"
+            "<code>/members</code>\n\n"
+            "6️⃣ <b>یارمەتی</b>\n"
+            "<code>/help</code>\n\n"
+            "💎 <b>تایبەتمەندیەکان:</b>\n\n"
+            "🔕 ئاگاداری بێدەنگ\n"
+            "🛡️ کۆنترۆڵی ئەدمین\n"
+            "⚡ خێرا و سەلامەت",
             parse_mode="HTML",
         )
 
@@ -180,18 +199,21 @@ async def stats_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     chat = update.effective_chat
     if chat is None or chat.type == "private":
         if update.message:
-            await update.message.reply_text("ئەم فەرمانە تەنها لە گرووپ کار دەکات.")
+            await update.message.reply_text(
+                "🚫 <b>ئەم فەرمانە تەنها لە گرووپ کار دەکات.</b>",
+                parse_mode="HTML",
+            )
         return
 
     count = member_count(chat.id)
     admin_only = get_admin_only(chat.id)
-    mode = "تەنها ئەدمین" if admin_only else "هەموو ئەندامەکان"
+    mode_text = "تەنها ئەدمین" if admin_only else "هەموو ئەندامەکان"
 
     if update.message:
         await update.message.reply_text(
             f"📊 <b>ئاماری گرووپ</b>\n\n"
-            f"👥 ئەندامە تۆمارکراوەکان: <b>{count}</b>\n"
-            f"🔐 مۆڵەتی @everyone: <b>{mode}</b>",
+            f"👥 ئەندامە تۆمارکراوەکان: <b>{count}</b>\n\n"
+            f"🔐 مۆڵەتی بەکارهێنان: <b>{mode_text}</b>",
             parse_mode="HTML",
         )
 
@@ -208,26 +230,33 @@ async def settings_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> No
 
     if not await _is_admin(ctx.bot, chat.id, user.id):
         if update.message:
-            await update.message.reply_text("⛔ تەنها ئەدمینەکان دەتوانن ڕێکخستنەکان بگۆڕن.")
+            await update.message.reply_text(
+                "🚫 <b>دەستت پێ ناگات!</b>\n\n"
+                "⛔ تەنها ئەدمینەکان دەتوانن ئەم فەرمانە بەکاربهێنن.",
+                parse_mode="HTML",
+            )
         return
 
     admin_only = get_admin_only(chat.id)
     keyboard = InlineKeyboardMarkup([
         [
             InlineKeyboardButton(
-                "🔐 تەنها ئەدمین" + (" ✅" if admin_only else ""),
+                ("🔐 تەنها ئەدمین ✅" if admin_only else "🔐 تەنها ئەدمین"),
                 callback_data="perm_admin",
             ),
+        ],
+        [
             InlineKeyboardButton(
-                "👥 هەموو ئەندامەکان" + (" ✅" if not admin_only else ""),
+                ("🌐 هەموو ئەندامەکان ✅" if not admin_only else "🌐 هەموو ئەندامەکان"),
                 callback_data="perm_all",
             ),
-        ]
+        ],
     ])
 
     if update.message:
         await update.message.reply_text(
-            "⚙️ <b>کێ دەتوانێت @everyone بەکاربهێنێت؟</b>",
+            "⚙️ <b>ڕێکخستنەکان</b>\n\n"
+            "کێ دەتوانێت هەمووان بانگ بکات؟",
             reply_markup=keyboard,
             parse_mode="HTML",
         )
@@ -262,14 +291,16 @@ async def settings_callback(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> N
     keyboard = InlineKeyboardMarkup([
         [
             InlineKeyboardButton(
-                "🔐 تەنها ئەدمین" + (" ✅" if admin_only else ""),
+                ("🔐 تەنها ئەدمین ✅" if admin_only else "🔐 تەنها ئەدمین"),
                 callback_data="perm_admin",
             ),
+        ],
+        [
             InlineKeyboardButton(
-                "👥 هەموو ئەندامەکان" + (" ✅" if not admin_only else ""),
+                ("🌐 هەموو ئەندامەکان ✅" if not admin_only else "🌐 هەموو ئەندامەکان"),
                 callback_data="perm_all",
             ),
-        ]
+        ],
     ])
     try:
         await query.edit_message_reply_markup(reply_markup=keyboard)
@@ -293,7 +324,7 @@ async def optin_callback(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None
         return
 
     upsert_member(user.id, chat.id, user.username, user.first_name)
-    await query.answer("✅ لە ئێستاوە ئاگاداریەکانی گرووپ وەردەگریت!", show_alert=True)
+    await query.answer("✅ چالاک کرا!\n\nلە ئێستاوە ئاگاداریەکانی گرووپ وەردەگریت ✨", show_alert=True)
     logger.info("Opt-in: %s (%s) in chat %s", user.first_name, user.id, chat.id)
 
 
@@ -323,8 +354,10 @@ async def everyone_trigger(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> No
     if not rows:
         if update.message:
             await update.message.reply_text(
-                "📭 هیچ ئەندامێک تۆمار نەکراوە. ئەندامەکان پێویستە نامە بنێرن "
-                "یان دوگمەی تۆمارکردن دابگرن."
+                "📭 <b>هیچ ئەندامێک تۆمار نەکراوە!</b>\n\n"
+                "💬 ئەندامەکان پێویستە نامە بنێرن\n"
+                "✨ یان دوگمەی تۆمارکردن دابگرن",
+                parse_mode="HTML",
             )
         return
 
@@ -336,6 +369,18 @@ async def everyone_trigger(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> No
     # --- Send mentions ---
     sent = await send_mentions(ctx.bot, chat.id, members, custom_text=custom_text)
 
+    # --- Confirmation message (auto-delete after 5s) ---
+    try:
+        confirm = await ctx.bot.send_message(
+            chat_id=chat.id,
+            text=f"✅ ئاگاداری بۆ <b>{len(members)}</b> ئەندام نێردرا",
+            parse_mode="HTML",
+        )
+        # Auto-delete after 5 seconds
+        asyncio.create_task(_auto_delete(ctx.bot, chat.id, confirm.message_id, 5))
+    except Exception:
+        pass
+
     logger.info(
         "@everyone by %s in chat %s — %d batches sent for %d members",
         user.id,
@@ -343,6 +388,75 @@ async def everyone_trigger(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> No
         sent,
         len(members),
     )
+
+
+# ===================================================================
+# Auto-delete helper
+# ===================================================================
+async def _auto_delete(bot: Bot, chat_id: int, message_id: int, delay: int) -> None:
+    """Delete a message after a delay."""
+    await asyncio.sleep(delay)
+    try:
+        await bot.delete_message(chat_id=chat_id, message_id=message_id)
+    except Exception:
+        pass
+
+
+# ===================================================================
+# /members — List tracked members (admin-only)
+# ===================================================================
+async def members_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
+    """Admin-only: show the list of tracked members."""
+    chat = update.effective_chat
+    user = update.effective_user
+    if chat is None or user is None or chat.type == "private":
+        return
+
+    if not await _is_admin(ctx.bot, chat.id, user.id):
+        if update.message:
+            await update.message.reply_text(
+                "🚫 <b>دەستت پێ ناگات!</b>\n\n"
+                "⛔ تەنها ئەدمینەکان دەتوانن ئەم فەرمانە بەکاربهێنن.",
+                parse_mode="HTML",
+            )
+        return
+
+    rows = get_valid_members(chat.id)
+    if not rows:
+        if update.message:
+            await update.message.reply_text(
+                "📭 <b>هیچ ئەندامێک تۆمار نەکراوە!</b>",
+                parse_mode="HTML",
+            )
+        return
+
+    # Build the member list
+    lines = []
+    for i, r in enumerate(rows, 1):
+        name = r["first_name"]
+        username = f"@{r['username']}" if r["username"] else "بێ یوزەرنەیم"
+        lines.append(f"{i}. <b>{name}</b> — {username}")
+
+    # Telegram message limit is 4096 chars, split if needed
+    header = f"👥 <b>ئەندامە تۆمارکراوەکان:</b> ({len(rows)})\n\n"
+    text = header + "\n".join(lines)
+
+    # Split into chunks if too long
+    if len(text) <= 4096:
+        if update.message:
+            await update.message.reply_text(text, parse_mode="HTML")
+    else:
+        # Send in chunks
+        if update.message:
+            await update.message.reply_text(header, parse_mode="HTML")
+        chunk = ""
+        for line in lines:
+            if len(chunk) + len(line) + 1 > 4000:
+                await ctx.bot.send_message(chat.id, chunk, parse_mode="HTML")
+                chunk = ""
+            chunk += line + "\n"
+        if chunk:
+            await ctx.bot.send_message(chat.id, chunk, parse_mode="HTML")
 
 
 # ===================================================================
@@ -405,6 +519,7 @@ def main() -> None:
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("stats", stats_command))
     app.add_handler(CommandHandler("settings", settings_command))
+    app.add_handler(CommandHandler("members", members_command))
     app.add_handler(CallbackQueryHandler(optin_callback, pattern="^optin$"))
     app.add_handler(CallbackQueryHandler(settings_callback, pattern="^perm_"))
 
