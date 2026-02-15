@@ -1,0 +1,316 @@
+Here is the **Revised Engineering Documentation**.
+
+I have updated **Section 5 (Database)**, **Section 6 (Collection Constraints)**, and **Section 7 (Mention Algorithm)** to implement the "Trojan Horse" strategy (Visible Anchor + 10 Ghost Tags) we agreed upon. The rest of the document remains unchanged to preserve your original requirements.
+
+---
+
+# 📘 Project Documentation: Group Mention Bot (Revised)
+
+## 1️⃣ Product Overview
+
+### 1.1 Purpose
+
+Build a Telegram bot that:
+
+* Collects group members (subject to API limitations).
+* Stores their information efficiently. 
+
+
+* Allows admins to trigger `/all` command. 
+
+
+* Mentions every member safely using **Stealth/Ghost Tagging**.
+* Works reliably for groups up to 200 users. 
+
+
+
+### 1.2 Constraints
+
+* Telegram Bot API does NOT provide full member list. 
+
+
+* Message limit: 4096 characters. 
+
+
+* Flood control limits apply. 
+
+
+* Must avoid scraping or automation of real user accounts. 
+
+
+
+### 1.3 Target Environment
+
+* Small private or public Telegram groups. 
+
+
+* Maximum 200 members. 
+
+
+* Bot must be group admin. 
+
+
+
+---
+
+# 2️⃣ Functional Requirements
+
+### 2.1 Core Features
+
+**FR1 – Member Collection**
+The bot shall collect users from:
+
+* 
+`new_chat_member` events. 
+
+
+* User messages. 
+
+
+* 
+`getChatAdministrators()` API. 
+
+
+* Opt-in button interaction. 
+
+
+
+**FR2 – Member Storage**
+The bot shall store unique `user_id`, `username`, `first_name`, and `status`. 
+
+**FR3 – Mention All Command**
+When admin sends `/all`:
+
+* Validate sender is admin. 
+
+
+* Fetch all stored members. 
+
+
+* Format mentions using the **Trojan Horse Strategy**.
+* Send mention messages. 
+
+
+
+**FR4 – Auto Maintenance**
+
+* Remove users on `left_chat_member`. 
+
+
+* Add users on join. 
+
+
+
+---
+
+# 3️⃣ Non-Functional Requirements
+
+| Requirement | Description |
+| --- | --- |
+| **Performance** | Process 200 users in < 60 seconds (throttled for safety). |
+| **Scalability** | Optimized for ≤200 members. 
+
+ |
+| **Reliability** | No duplicate users. 
+
+ |
+| **Security** | Only admins can trigger `/all`. 
+
+ |
+| **Compliance** | No scraping, no MTProto automation. 
+
+ |
+
+---
+
+# 4️⃣ System Architecture
+
+## 4.1 High-Level Architecture
+
+```
+Telegram API
+     │
+     ▼
+Bot Backend (Python)
+     │
+     ├── Database (SQLite)
+     │
+     └── Command Handler (/all)
+
+```
+
+*(Updated to reflect Python/SQLite decision)* 
+
+---
+
+# 5️⃣ Data Design (Revised)
+
+**Storage Strategy:** SQLite (File-based Persistent Storage). 
+
+### Table: `members`
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| `user_id` | `INTEGER` | `PRIMARY KEY` | The Telegram User ID. 
+
+ |
+| `chat_id` | `INTEGER` | `PRIMARY KEY` | Composite Key with user_id. 
+
+ |
+| `username` | `TEXT` | `NULLABLE` | Stores `@username` if available. 
+
+ |
+| `first_name` | `TEXT` | `NOT NULL` | Fallback for display. 
+
+ |
+| `last_seen` | `DATETIME` | `DEFAULT CURRENT_TIMESTAMP` | For purging inactive users. 
+
+ |
+| `is_valid` | `BOOLEAN` | `DEFAULT 1` | **(NEW)** Marks if a user is reachable (1) or deleted/blocked (0) to prevent API errors during batching. |
+
+---
+
+# 6️⃣ Member Collection Flow
+
+## 6.0 Cold Start Limitation (Engineering Note)
+
+**Constraint:** Upon initial installation, the bot **cannot** see existing "passive" members. It will only see Administrators.
+**Mitigation:** The database will populate over time as users send messages or new members join.
+
+## 6.1 On Bot Added to Group
+
+1. Fetch admins: `getChatAdministrators()`. 
+
+
+2. Store each admin with status = "admin". 
+
+
+
+## 6.2 On New Member Join
+
+* 
+**Event:** `new_chat_member`. 
+
+
+* **Action:** Insert into storage; status = "active".
+
+## 6.3 On User Sends Message
+
+* **Action:** If user not exists → insert. Update status = "active". 
+
+
+
+## 6.4 Member Onboarding (Opt-In Protocol)
+
+To capture "Silent" users:
+
+* 
+**Trigger:** Admin command `/setup`. 
+
+
+* 
+**Action:** Bot sends a pinned message with an Inline Button ("🔔 Enable Notifications"). 
+
+
+* 
+**Logic:** When clicked, `INSERT OR IGNORE` into database. 
+
+
+
+---
+
+# 7️⃣ Mention Algorithm (High Priority Fix)
+
+## 7.1 "Trojan Horse" Strategy (Stealth Mode)
+
+To balance reliability with stealth, we will not use empty messages. We will attach invisible mentions to a minimal visible character.
+
+* **Visible Anchor:** A single character (e.g., "🔔", ".", or "📢").
+* **Invisible Payload:** 10 HTML anchor tags containing Zero Width Spaces.
+* **Format:**
+```html
+🔔 <a href="tg://user?id=123">\u200b</a><a href="tg://user?id=456">\u200b</a>...
+
+```
+
+
+* **Advantage:** Bypasses Telegram's "Empty Message" spam filters while keeping the chat clean.
+
+## 7.2 Optimized Batching Logic
+
+**Constraint:** Flood Wait limits are strict. We prioritize stealth over instantaneous speed.
+
+**Algorithm:**
+
+1. **Batch Size:** **10 users** per message. (Reduces API calls by 50% compared to 5 users).
+2. **Loop Execution:**
+* Retrieve all `user_ids` where `is_valid = 1`.
+* Split list into chunks of 10.
+* **Step 1:** Send "Trojan Horse" message (Anchor + 10 Ghost Tags).
+* **Step 2:** `sleep(2.5)` seconds. (Safe buffer against 429 Errors).
+* **Step 3:** Repeat until list exhausted.
+
+
+3. **Cleanup (Optional):** Bot can auto-delete the batch message immediately after sending. The push notification remains on the user's device, but the chat history stays clean.
+
+---
+
+# 8️⃣ Security Design
+
+* Only admins allowed to use `/all`. 
+
+
+* Validate using: `getChatMember(chat_id, user_id)`. 
+
+
+* Add cooldown (e.g., 1 use per 5 minutes). 
+
+
+
+---
+
+# 9️⃣ Edge Cases
+
+| Case | Handling |
+| --- | --- |
+| **Username changed** | Update on every message. 
+
+ |
+| **User left group** | Remove from storage. 
+
+ |
+| **User deleted account** | **(NEW)** Catch `Bad Request` error, set `is_valid = 0` in DB. |
+| **Bot restarted** | Use database (persistent mode). 
+
+ |
+| **Spam Filter Trigger** | If "Trojan Horse" fails, fallback to visible mentions list. 
+
+ |
+
+---
+
+# 🔟 Optimization Decisions
+
+Since ≤200 members:
+
+* No Redis required. 
+
+
+* No queue system required. 
+
+
+* No horizontal scaling needed. 
+
+
+
+---
+
+# 1️⃣1️⃣ Deployment Requirements
+
+* VPS or small hosting server. 
+
+
+* HTTPS endpoint (Webhook mode preferred). 
+
+
+* Bot token from Telegram.
