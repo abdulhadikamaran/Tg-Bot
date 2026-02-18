@@ -109,17 +109,45 @@ async def _send_optin_button(bot: Bot, chat_id: int) -> None:
 # Auto-setup: bot added to a group
 # ===================================================================
 async def bot_added_to_group(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
-    """When the bot is added to a group, auto-fetch admins and send opt-in."""
+    """When the bot is added to a group, handle setup based on status."""
     result: ChatMemberUpdated | None = update.my_chat_member
     if result is None:
         return
 
+    # 1. Ignore private chats (blocking/unblocking)
+    if result.chat.type == "private":
+        return
+
     old_status = result.old_chat_member.status
     new_status = result.new_chat_member.status
+    chat_id = result.chat.id
+    chat_title = result.chat.title or "Group"
 
+    # ---------------------------------------------------------------
+    # Case A: Bot Promoted to Admin (or added as Admin)
+    # Action: Run full setup (Fetch admins, Send Opt-in, Pin)
+    # ---------------------------------------------------------------
     if new_status == "administrator" and old_status != "administrator":
-        chat_id = result.chat.id
         logger.info("Bot promoted to admin in chat %s — running auto-setup.", chat_id)
+
+        # 1. Cleanup: Delete the "Make me admin" message if we sent one recently
+        welcome_id = ctx.chat_data.get("welcome_msg_id")
+        if welcome_id:
+            try:
+                await ctx.bot.delete_message(chat_id=chat_id, message_id=welcome_id)
+            except Exception:
+                pass # Message might be too old or already deleted
+            ctx.chat_data.pop("welcome_msg_id", None)
+
+        # Notify that we are ready
+        await ctx.bot.send_message(
+            chat_id=chat_id,
+            text=(
+                "✅ <b>سڵاو! من ئێستا ئەدمینم.</b>\n\n"
+                "🚀 <b>دەست دەکەم بە ڕێکخستنی گرووپ...</b>"
+            ),
+            parse_mode="HTML"
+        )
 
         # Fetch and store admins
         try:
@@ -138,6 +166,29 @@ async def bot_added_to_group(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> 
             logger.info("Opt-in button sent and pinned in chat %s", chat_id)
         except Exception as e:
             logger.error("Could not send opt-in button: %s", e)
+
+    # ---------------------------------------------------------------
+    # Case B: Bot Added as Regular Member
+    # Action: Ask for Admin rights
+    # ---------------------------------------------------------------
+    elif new_status == "member" and old_status not in ("member", "administrator"):
+        logger.info("Bot joined as member in chat %s — requesting admin.", chat_id)
+        
+        msg = await ctx.bot.send_message(
+            chat_id=chat_id,
+            text=(
+                f"👋 <b>سڵاو، سوپاس بۆ زیادکردنم بۆ {chat_title}!</b>\n\n"
+                "❗️ <b>بۆ ئەوەی کار بکەم، پێویستە بمکەیت بە ئەدمین.</b>\n\n"
+                "🔑 <b>تکایە ئەم کارانە بکە:</b>\n"
+                "1️⃣ کلیک لە ناوی گرووپ بکە.\n"
+                "2️⃣ بڕۆ بۆ بەشی 'Edit' و دواتر 'Administrators'.\n"
+                "3️⃣ 'Add Admin' دابگرە و بۆتەکە هەڵبژێرە.\n\n"
+                "⚡ <i>دوای ئەوەی بووم بە ئەدمین، خۆم باقی کارەکان دەکەم!</i>"
+            ),
+            parse_mode="HTML"
+        )
+        # Store ID to delete it later when promoted
+        ctx.chat_data["welcome_msg_id"] = msg.message_id
 
 
 # ===================================================================
@@ -171,9 +222,9 @@ async def start_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     if chat is None:
         return
 
-    # In Group: Just show the help menu
+    # In Group: Do nothing (Silent Start) to avoid spam
     if chat.type != "private":
-        await help_command(update, ctx)
+        # Only show help if valid command usage, but on join usually best to be silent
         return
 
     # In Private: Show Marketing / Welcome info
@@ -227,8 +278,11 @@ async def help_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
 # ===================================================================
 # /stats — Group member stats
 # ===================================================================
+# ===================================================================
+# /stats — Enhanced Group Statistics
+# ===================================================================
 async def stats_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
-    """Show group stats: how many members are tracked."""
+    """Show detailed visual statistics about the group."""
     chat = update.effective_chat
     if chat is None or chat.type == "private":
         if update.message:
@@ -238,26 +292,51 @@ async def stats_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
                 parse_mode="HTML",
             )
         return
-    
-    count = member_count(chat.id)
+
+    # Security Check: Respect global "Admin Only" setting
+    admin_only = get_admin_only(chat.id)
+    user = update.effective_user
+    if user and admin_only:
+        if not await _is_admin(ctx.bot, chat.id, user.id):
+             # Silently ignore or show error (optional)
+            if update.message:
+                await update.message.reply_text("⛔ <b>تەنها ئەدمین!</b>", parse_mode="HTML")
+            return
+            
+    # Fetch stats
+    total = member_count(chat.id)
+    # in MVP we treat all tracked as active. 
+    active = total
+    inactive = 0 
+
+    # Visual Progress Bar for Health
+    bar_length = 10
+    filled = int((active / (total or 1)) * bar_length)
+    bar = "🟩" * filled + "⬜" * (bar_length - filled)
 
     admin_only = get_admin_only(chat.id)
-    mode_text = "تەنها ئەدمین" if admin_only else "هەموو ئەندامەکان"
+    security_text = "🔒 ئەدمین" if admin_only else "🌐 هەمووان"
+
+    text = (
+        f"📊 <b>ئاماری گرووپ: {chat.title}</b>\n"
+        f"▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n\n"
+        f"👥 <b>کۆی گشتی:</b> {total}\n"
+        f"🔥 <b>چالاك:</b> {active} (100%)\n"
+        f"💤 <b>ناچالاك:</b> {inactive}\n\n"
+        f"📈 <b>تەندروستی گرووپ:</b>\n"
+        f"{bar}\n\n"
+        f"🔐 <b>مۆڵەتی @everyone:</b> {security_text}"
+    )
 
     if update.message:
-        await update.message.reply_text(
-            f"📊 <b>ئاماری گرووپ</b>\n\n"
-            f"👥 ئەندامە تۆمارکراوەکان: <b>{count}</b>\n\n"
-            f"🔐 مۆڵەتی بەکارهێنان: <b>{mode_text}</b>",
-            parse_mode="HTML",
-        )
+        await update.message.reply_text(text, parse_mode="HTML")
 
 
 # ===================================================================
-# /settings — Toggle admin-only / everyone mode
+# /settings — Modern Admin Dashboard
 # ===================================================================
 async def settings_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
-    """Admin-only: toggle who can use @everyone."""
+    """Admin-only: Interactive Control Panel."""
     chat = update.effective_chat
     user = update.effective_user
     if chat is None or user is None or chat.type == "private":
@@ -272,73 +351,88 @@ async def settings_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> No
             )
         return
 
+    # Get current state
     admin_only = get_admin_only(chat.id)
+    
+    
+    if admin_only:
+        # Currently Admin Only -> Change to Everyone
+        btn_text = "🔒 تەنها ئەدمین (گۆڕین)"
+        callback = "perm_all"
+        status_text = "🔒 <b>مۆڵەت:</b> تەنها ئەدمین"
+    else:
+        # Currently Everyone -> Change to Admin Only
+        btn_text = "🔓 هەمووان (گۆڕین)"
+        callback = "perm_admin"
+        status_text = "🔓 <b>مۆڵەت:</b> هەموو ئەندامەکان"
+
+    # Minimalist Dashboard
+    text = (
+        f"⚙️ <b>ڕێکخستنەکان</b>\n\n"
+        f"{status_text}\n\n"
+        "👇 بۆ گۆڕینی مۆڵەت کلیک بکە:"
+    )
+
     keyboard = InlineKeyboardMarkup([
-        [
-            InlineKeyboardButton(
-                ("🔐 تەنها ئەدمین ✅" if admin_only else "🔐 تەنها ئەدمین"),
-                callback_data="perm_admin",
-            ),
-        ],
-        [
-            InlineKeyboardButton(
-                ("🌐 هەموو ئەندامەکان ✅" if not admin_only else "🌐 هەموو ئەندامەکان"),
-                callback_data="perm_all",
-            ),
-        ],
+        [InlineKeyboardButton(btn_text, callback_data=callback)]
     ])
 
     if update.message:
-        await update.message.reply_text(
-            "⚙️ <b>ڕێکخستنەکان</b>\n\n"
-            "کێ دەتوانێت هەمووان بانگ بکات؟",
-            reply_markup=keyboard,
-            parse_mode="HTML",
-        )
+        await update.message.reply_text(text, reply_markup=keyboard, parse_mode="HTML")
 
 
 async def settings_callback(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
-    """Handle the permission toggle button."""
+    """Handle settings toggles."""
     query = update.callback_query
     if query is None:
         return
-
+    
     user = query.from_user
     chat = update.effective_chat
     if user is None or chat is None:
         await query.answer()
         return
 
-    # Only admins can change settings
+    # Security Check
     if not await _is_admin(ctx.bot, chat.id, user.id):
-        await query.answer("⛔ تەنها ئەدمینەکان!", show_alert=True)
+        await query.answer("⛔ تەنها ئەدمین دەتوانێت دەستکاری بکات!", show_alert=True)
         return
 
-    if query.data == "perm_admin":
+    # Handle Logic
+    data = query.data
+    if data == "perm_admin":
         set_admin_only(chat.id, True)
-        await query.answer("✅ تەنها ئەدمینەکان دەتوانن @everyone بەکاربهێنن.", show_alert=True)
-    elif query.data == "perm_all":
+    elif data == "perm_all":
         set_admin_only(chat.id, False)
-        await query.answer("✅ هەموو ئەندامەکان دەتوانن @everyone بەکاربهێنن.", show_alert=True)
+    elif data == "refresh_settings":
+        pass  # Just re-render
 
-    # Update the button display
+    # Re-render Dashboard
     admin_only = get_admin_only(chat.id)
+    
+    if admin_only:
+        btn_text = "🔒 تەنها ئەدمین (گۆڕین)"
+        callback = "perm_all"
+        status_text = "🔒 <b>مۆڵەت:</b> تەنها ئەدمین"
+    else:
+        btn_text = "🔓 هەمووان (گۆڕین)"
+        callback = "perm_admin"
+        status_text = "🔓 <b>مۆڵەت:</b> هەموو ئەندامەکان"
+
+    text = (
+        f"⚙️ <b>ڕێکخستنەکان</b>\n\n"
+        f"{status_text}\n\n"
+        "👇 بۆ گۆڕینی مۆڵەت کلیک بکە:"
+    )
+
     keyboard = InlineKeyboardMarkup([
-        [
-            InlineKeyboardButton(
-                ("🔐 تەنها ئەدمین ✅" if admin_only else "🔐 تەنها ئەدمین"),
-                callback_data="perm_admin",
-            ),
-        ],
-        [
-            InlineKeyboardButton(
-                ("🌐 هەموو ئەندامەکان ✅" if not admin_only else "🌐 هەموو ئەندامەکان"),
-                callback_data="perm_all",
-            ),
-        ],
+        [InlineKeyboardButton(btn_text, callback_data=callback)]
     ])
+    
     try:
-        await query.edit_message_reply_markup(reply_markup=keyboard)
+        # We must edit both text and markup to show the change clearly
+        await query.edit_message_text(text=text, reply_markup=keyboard, parse_mode="HTML")
+        await query.answer("✅ ڕێکخستنەکان گۆڕدران")
     except Exception:
         pass
 
@@ -380,9 +474,16 @@ async def everyone_trigger(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> No
             return  # Silently ignore non-admins
     # If not admin_only, anyone can use it
 
-    # Extract custom text (everything except @everyone)
-    raw_text = update.message.text if update.message else ""
-    custom_text = re.sub(r"(?i)@everyone", "", raw_text).strip()
+    # Extract custom text
+    if update.message.text.startswith("/"):
+        # Triggered by /everyone command
+        # Remove "/everyone" from the text to get the custom message
+        raw_text = update.message.text
+        custom_text = re.sub(r"(?i)/everyone(@\w+)?", "", raw_text).strip()
+    else:
+        # Triggered by @everyone mention
+        raw_text = update.message.text if update.message else ""
+        custom_text = re.sub(r"(?i)@everyone", "", raw_text).strip()
 
     # --- Fetch members ---
     rows = get_valid_members(chat.id)
@@ -447,14 +548,19 @@ async def members_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> Non
     if chat is None or user is None or chat.type == "private":
         return
 
-    if not await _is_admin(ctx.bot, chat.id, user.id):
-        if update.message:
-            await update.message.reply_text(
-                "🚫 <b>دەستت پێ ناگات!</b>\n\n"
-                "⛔ تەنها ئەدمینەکان دەتوانن ئەم فەرمانە بەکاربهێنن.",
-                parse_mode="HTML",
-            )
-        return
+    # Security: Check global setting
+    admin_only = get_admin_only(chat.id)
+    
+    # If Admin Only mode is ON, verify user is admin
+    if admin_only:
+        if not await _is_admin(ctx.bot, chat.id, user.id):
+            if update.message:
+                await update.message.reply_text(
+                    "🚫 <b>دەستت پێ ناگات!</b>\n\n"
+                    "⛔ تەنها ئەدمینەکان دەتوانن ئەم فەرمانە بەکاربهێنن.",
+                    parse_mode="HTML",
+                )
+            return
 
     rows = get_valid_members(chat.id)
     if not rows:
@@ -468,9 +574,7 @@ async def members_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> Non
     # Build the member list
     lines = []
     for i, r in enumerate(rows, 1):
-        name = r["first_name"]
-        username = f"@{r['username']}" if r["username"] else "بێ یوزەرنەیم"
-        lines.append(f"{i}. <b>{name}</b> — {username}")
+        lines.append(f"{i}. {r['first_name']}")
 
     # Telegram message limit is 4096 chars, split if needed
     header = f"👥 <b>ئەندامە تۆمارکراوەکان:</b> ({len(rows)})\n\n"
@@ -559,9 +663,10 @@ def create_application() -> Application:
     app.add_handler(CommandHandler("settings", settings_command))
     app.add_handler(CommandHandler("members", members_command))
     app.add_handler(CallbackQueryHandler(optin_callback, pattern="^optin$"))
-    app.add_handler(CallbackQueryHandler(settings_callback, pattern="^perm_"))
+    app.add_handler(CallbackQueryHandler(settings_callback, pattern="^(perm_|refresh_settings)"))
 
     # --- @everyone trigger ---
+    app.add_handler(CommandHandler("everyone", everyone_trigger))
     app.add_handler(
         MessageHandler(
             filters.Regex(r"(?i)@everyone") & filters.ChatType.GROUPS,
