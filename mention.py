@@ -26,11 +26,11 @@ def build_stealth_message(members: List[Dict[str, Any]], custom_text: str = "") 
     """
     Build a "Trojan Horse" HTML message.
 
-    Format:  � custom_text <a href="tg://user?id=X">\u200b</a> ...
+    Format:  @everyone custom_text <a href="tg://user?id=X">\u200b</a> ...
 
     Args:
         members:     list of dicts with at least 'user_id' key.
-        custom_text: optional visible text to include beside the �.
+        custom_text: optional visible text to include beside the @everyone.
 
     Returns:
         HTML-formatted string ready to send with parse_mode=HTML.
@@ -40,8 +40,8 @@ def build_stealth_message(members: List[Dict[str, Any]], custom_text: str = "") 
         for m in members
     )
     if custom_text:
-        return f"� {custom_text}{tags}"
-    return f"�{tags}"
+        return f"@everyone {custom_text}{tags}"
+    return f"@everyone{tags}"
 
 
 def build_visible_fallback(members: List[Dict[str, Any]]) -> str:
@@ -76,7 +76,7 @@ async def send_mentions(
         bot:          The Telegram Bot instance.
         chat_id:      Target group chat ID.
         members:      List of member dicts (user_id, username, first_name).
-        custom_text:  Visible text to show beside � (only in first batch).
+        custom_text:  Visible text to show beside @everyone (only in first batch).
         delete_after: If True, delete each batch message after sending
                       (notification already delivered).
 

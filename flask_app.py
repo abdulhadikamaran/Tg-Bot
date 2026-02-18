@@ -1,0 +1,67 @@
+
+from flask import Flask, request, jsonify
+from telegram import Update
+from bot import create_application
+import asyncio
+from database import init_db
+
+# Initialize Flask
+app = Flask(__name__)
+
+# Initialize Database
+init_db()
+
+# Initialize Bot Application
+# NOTE: In a WSGI environment (like PythonAnywhere), we create the application once.
+bot_app = create_application()
+
+@app.route('/')
+def index():
+    return "Bot is running!"
+
+@app.route('/webhook', methods=['POST'])
+def webhook():
+    """Handle incoming Telegram updates."""
+    if request.method == "POST":
+        async def process():
+            # Using the application as a context manager ensures it's initialized
+            # and shut down correctly for this specific event loop.
+            async with bot_app:
+                update = Update.de_json(request.get_json(force=True), bot_app.bot)
+                await bot_app.process_update(update)
+
+        try:
+            asyncio.run(process())
+            return "OK"
+        except Exception as e:
+            print(f"Error processing update: {e}")
+            return "Error", 500
+            
+    return "Invalid Method"
+
+@app.route('/set_webhook', methods=['GET'])
+def set_webhook():
+    """Helper route to set the webhook manually."""
+    # Get the domain from the request
+    host_url = request.host_url
+    webhook_url = f"{host_url}webhook"
+    
+    async def _set():
+        # Initialize the bot for this operation
+        async with bot_app:
+            await bot_app.bot.set_webhook(webhook_url)
+            return await bot_app.bot.get_webhook_info()
+
+    try:
+        info = asyncio.run(_set())
+        return jsonify({
+            "status": "Webhook set successfully", 
+            "url": webhook_url, 
+            "info": str(info)
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+if __name__ == '__main__':
+    # For local testing only
+    app.run(debug=True, port=5000)

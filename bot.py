@@ -163,14 +163,51 @@ async def setup_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 # ===================================================================
-# /help — Kurdish Sorani help message
+# /start — Welcome / Marketing message
 # ===================================================================
-async def help_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
-    """Show help message in Kurdish Sorani."""
+async def start_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show welcome message (marketing) in private, or help in groups."""
+    chat = update.effective_chat
+    if chat is None:
+        return
+
+    # In Group: Just show the help menu
+    if chat.type != "private":
+        await help_command(update, ctx)
+        return
+
+    # In Private: Show Marketing / Welcome info
     if update.message:
         await update.message.reply_text(
-            "📣 <b>بۆتی ئاگادارکردنەوە</b>\n\n"
-            "⚡ <b>فەرمانەکان:</b>\n\n"
+            "👋 <b>بەخێربێیت بۆ بۆتی ئاگادارکردنەوە!</b>\n\n"
+            "🤖 <b>ئەم بۆتە چی دەکات؟</b>\n"
+            "ئەم بۆتە یارمەتیت دەدات هەموو ئەندامانی گرووپەکەت بانگ بکەیت بە یەک جار!\n"
+            "بێ ئەوەی ناوی یەک بە یەکیان بنووسیت.\n\n"
+            "✨ <b>تایبەتمەندیەکان:</b>\n"
+            "🔹 بانگکردنی هەمووان بە <code>@everyone</code>\n"
+            "🔹 دیاریکردنی دەسەڵات (تەنها ئەدمین یان هەمووان)\n"
+            "🔹 خێرا و سەلامەت\n"
+            "🔹 پشتگیری کوردی سۆرانی\n\n"
+            "🚀 <b>چۆن بەکاری بهێنم؟</b>\n"
+            "1️⃣ بۆتەکە زیاد بکە بۆ گرووپەکەت\n"
+            "2️⃣ بیکە بە ئەدمین (Admin)\n"
+            "3️⃣ بنووسە <code>@everyone</code> لە گرووپ!\n\n"
+            "👇 <b>کلیک لە خوارەوە بکە بۆ زیادکردن:</b>",
+            parse_mode="HTML",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("➕ زیادکردن بۆ گرووپ", url=f"https://t.me/{ctx.bot.username}?startgroup=true")]
+            ])
+        )
+
+
+# ===================================================================
+# /help — Command List
+# ===================================================================
+async def help_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
+    """Show technical help message (commands list)."""
+    if update.message:
+        await update.message.reply_text(
+            "📣 <b>لیستی فەرمانەکان</b>\n\n"
             "1️⃣ <b>بانگکردنی هەمووان</b>\n"
             "<code>@everyone</code>\n\n"
             "2️⃣ <b>ئاماری گرووپ</b>\n"
@@ -182,11 +219,7 @@ async def help_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
             "5️⃣ <b>لیستی ئەندامە تۆمارکراوەکان</b>\n"
             "<code>/members</code>\n\n"
             "6️⃣ <b>یارمەتی</b>\n"
-            "<code>/help</code>\n\n"
-            "💎 <b>تایبەتمەندیەکان:</b>\n\n"
-            "🔕 ئاگاداری بێدەنگ\n"
-            "🛡️ کۆنترۆڵی ئەدمین\n"
-            "⚡ خێرا و سەلامەت",
+            "<code>/help</code>\n",
             parse_mode="HTML",
         )
 
@@ -200,12 +233,14 @@ async def stats_command(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     if chat is None or chat.type == "private":
         if update.message:
             await update.message.reply_text(
-                "🚫 <b>ئەم فەرمانە تەنها لە گرووپ کار دەکات.</b>",
+                "🚫 <b>ئەم فەرمانە تەنها لە گرووپ کار دەکات.</b>\n\n"
+                "تکایە بۆتەکە زیاد بکە بۆ گرووپێک سەرەتا.",
                 parse_mode="HTML",
             )
         return
-
+    
     count = member_count(chat.id)
+
     admin_only = get_admin_only(chat.id)
     mode_text = "تەنها ئەدمین" if admin_only else "هەموو ئەندامەکان"
 
@@ -376,8 +411,8 @@ async def everyone_trigger(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> No
             text=f"✅ ئاگاداری بۆ <b>{len(members)}</b> ئەندام نێردرا",
             parse_mode="HTML",
         )
-        # Auto-delete after 5 seconds
-        asyncio.create_task(_auto_delete(ctx.bot, chat.id, confirm.message_id, 5))
+        # Auto-delete after 5 seconds (blocking wait to ensure execution in WSGI)
+        await _auto_delete(ctx.bot, chat.id, confirm.message_id, 5)
     except Exception:
         pass
 
@@ -504,17 +539,20 @@ async def track_left_member(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> N
 # ===================================================================
 # Main
 # ===================================================================
-def main() -> None:
-    """Initialize and start the bot."""
-    init_db()
-    logger.info("Database initialized.")
-
+# ===================================================================
+# Application Builder (for Flask/WSGI)
+# ===================================================================
+def create_application() -> Application:
+    """Create and configure the bot application."""
     app = Application.builder().token(BOT_TOKEN).build()
 
     # --- Auto-setup when bot is added to a group ---
-    app.add_handler(ChatMemberHandler(bot_added_to_group, ChatMemberHandler.MY_CHAT_MEMBER))
+    app.add_handler(
+        ChatMemberHandler(bot_added_to_group, ChatMemberHandler.MY_CHAT_MEMBER)
+    )
 
     # --- Commands ---
+    app.add_handler(CommandHandler("start", start_command))  # /start shows marketing in private
     app.add_handler(CommandHandler("setup", setup_command))
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("stats", stats_command))
@@ -546,8 +584,20 @@ def main() -> None:
             track_message,
         )
     )
+    return app
 
-    logger.info("🚀 Bot starting… Press Ctrl+C to stop.")
+
+# ===================================================================
+# Main (Local Polling)
+# ===================================================================
+def main() -> None:
+    """Initialize and start the bot in polling mode."""
+    init_db()
+    logger.info("Database initialized.")
+
+    app = create_application()
+
+    logger.info("🚀 Bot starting (Polling Mode)… Press Ctrl+C to stop.")
     app.run_polling(drop_pending_updates=True, allowed_updates=Update.ALL_TYPES)
 
 

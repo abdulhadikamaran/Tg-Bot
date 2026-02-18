@@ -10,7 +10,10 @@ from dotenv import load_dotenv
 # ---------------------------------------------------------------------------
 # Load .env file
 # ---------------------------------------------------------------------------
-load_dotenv()
+# Get the directory where this file (config.py) is located
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# Load .env from that directory
+load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 BOT_TOKEN: str = os.getenv("BOT_TOKEN", "")
 
