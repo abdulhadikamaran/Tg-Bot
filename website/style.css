@@ -45,12 +45,15 @@ h3 {
     z-index: 100;
     background: rgba(13, 13, 13, 0.9);
     backdrop-filter: blur(10px);
+    flex-wrap: wrap;
+    /* Allow wrapping on mobile if not overridden, but helpful base */
 }
 
 .logo {
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--electric);
+    margin-right: auto;
 }
 
 .btn-primary {
@@ -436,14 +439,270 @@ footer {
     .navbar {
         padding: 15px 20px;
         gap: 15px;
+        flex-wrap: wrap;
+        /* Allow wrapping */
+        flex-direction: row;
+        /* Keep row direction */
+        align-items: center;
+        justify-content: flex-start;
     }
 
     .logo {
         font-size: 1.2rem;
+        flex-grow: 1;
+        /* Pushes Lang Toggle to right */
     }
 
-    .nav-actions .btn-primary {
-        padding: 8px 15px;
-        font-size: 0.9rem;
+    .lang-toggle {
+        margin-right: 0;
+        font-size: 0.8rem;
+        padding: 5px 10px;
     }
+
+    /* Target the Add to Telegram button specifically */
+    .navbar .btn-primary {
+        width: 100%;
+        text-align: center;
+        order: 3;
+        /* Force to bottom row */
+        margin-top: 5px;
+    }
+}
+
+/* --- New Styles for UX Update --- */
+
+/* Language Toggle */
+.lang-toggle {
+    background: transparent;
+    border: 1px solid #333;
+    color: #888;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-right: 15px;
+    transition: 0.3s;
+    font-family: 'Inter', sans-serif;
+}
+
+.lang-toggle:hover {
+    border-color: var(--electric);
+    color: var(--electric);
+}
+
+/* Secondary Button */
+.btn-secondary {
+    background: transparent;
+    border: 1px solid #333;
+    color: #fff;
+    padding: 15px 35px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.2rem;
+    transition: 0.3s;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* Button Group in Hero */
+.cta-group {
+    flex-direction: row;
+    /* Horizontal buttons */
+    gap: 20px;
+    align-items: center;
+}
+
+@media (max-width: 768px) {
+    .cta-group {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .btn-secondary {
+        width: 100%;
+        text-align: center;
+    }
+
+    .btn-primary.large {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* Features Section */
+.features-section {
+    padding: 100px 0;
+    background: #0d0d0d;
+}
+
+.feature-card {
+    background: #151515;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: left;
+    border: 1px solid #222;
+    transition: 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--electric);
+}
+
+.feature-icon {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+}
+
+/* Admin Section (Collapsible) */
+.admin-section {
+    padding: 60px 0;
+    border-top: 1px solid #222;
+    background: #080808;
+}
+
+.admin-header {
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px;
+    background: #111;
+    border-radius: 10px;
+    border: 1px solid #222;
+    transition: 0.2s;
+}
+
+.admin-header:hover {
+    border-color: #444;
+}
+
+.admin-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease-out;
+    background: #0d0d0d;
+    margin-top: 10px;
+    border-radius: 10px;
+    border: 1px solid #222;
+    padding: 0 20px;
+    /* Padding initially 0 vertically to hide safely */
+}
+
+.admin-content.active {
+    max-height: 800px;
+    /* Arbitrary large height */
+    padding: 20px;
+    margin-top: 10px;
+}
+
+.cmd-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.cmd-table th,
+.cmd-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #222;
+}
+
+.cmd-table th {
+    color: #888;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+}
+
+/* ... New Styles ... */
+/* Add admin table responsiveness */
+@media (max-width: 600px) {
+    .cmd-table thead {
+        display: none;
+        /* Hide headers on small screens */
+    }
+
+    .cmd-table,
+    .cmd-table tbody,
+    .cmd-table tr,
+    .cmd-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .cmd-table tr {
+        margin-bottom: 20px;
+        border-bottom: 2px solid #222;
+    }
+
+    .cmd-table td {
+        text-align: right;
+        padding-left: 50%;
+        position: relative;
+        border-bottom: 1px solid #111;
+    }
+
+    .cmd-table td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 0;
+        width: 50%;
+        padding-left: 15px;
+        font-weight: bold;
+        text-align: left;
+        color: #888;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+    }
+}
+
+.cmd-table tr:last-child td {
+    border-bottom: none;
+}
+
+.cmd-table code {
+    background: rgba(0, 255, 136, 0.1);
+    color: var(--electric);
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-family: monospace;
+    font-size: 1rem;
+}
+
+/* RTL Support */
+body.rtl {
+    direction: rtl;
+    text-align: right;
+}
+
+body.rtl .hero-text {
+    text-align: right;
+}
+
+body.rtl .ticker {
+    animation-direction: reverse;
+}
+
+body.rtl .chat-area {
+    direction: ltr;
+    /* Chat messages usually stay LTR or depend on content, but keep phone UI consistent */
+}
+
+body.rtl .hero-visual {
+    /* Maybe flip visual order? Flex handles it */
+}
+
+body.rtl .step-card {
+    text-align: right;
+}
+
+body.rtl .feature-card {
+    text-align: right;
 }

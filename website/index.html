@@ -16,37 +16,38 @@
     <!-- Navbar -->
     <nav class="navbar">
         <div class="logo">⚡ VexBot</div>
-        <div class="nav-actions">
-            <a href="https://t.me/vex00Bot?startgroup=true" class="btn-primary">Add to Telegram ↗</a>
-        </div>
+        <button class="lang-toggle" onclick="toggleLang()">🇺🇸 EN | 🇹🇯 KU</button>
+        <a href="https://t.me/vex00Bot" class="btn-primary" data-i18n="nav_add">Add to Telegram ↗</a>
     </nav>
 
     <!-- Hero Section -->
     <header class="hero">
         <div class="container hero-grid">
             <div class="hero-text">
-                <span class="pill">� Used by 850+ Communities</span>
-                <h1>Wake Up Your <br><span class="highlight">Dead Group.</span></h1>
-                <p>Most Telegram members mute groups forever. <strong>VexBot</strong> breaks through the silence with
-                    invisible mentions that actually trigger notifications.</p>
+                <span class="pill" data-i18n="hero_pill">🔥 Used by 850+ Communities</span>
+                <h1 data-i18n="hero_title">Mention Everyone in Your <br><span class="highlight">Telegram Group.</span>
+                    Instantly.</h1>
+                <p data-i18n="hero_sub">No more copy-pasting usernames. One command to alert all members effortlessly.
+                </p>
 
                 <div class="cta-group">
-                    <a href="https://t.me/vex00Bot?startgroup=true" class="btn-primary large">Activate Now ⚡</a>
-                    <p class="subtext">No credit card • Instant Setup</p>
+                    <a href="https://t.me/vex00Bot" class="btn-primary large" data-i18n="hero_cta_bg">Add to Telegram
+                        ⚡</a>
+                    <a href="#how-it-works" class="btn-secondary" data-i18n="hero_cta_sec">See How it Works ↓</a>
                 </div>
 
                 <div class="stat-row">
                     <div class="stat">
                         <strong>300%</strong>
-                        <span>Activity Boost</span>
+                        <span data-i18n="stat_1">Activity Boost</span>
                     </div>
                     <div class="stat">
                         <strong>10k+</strong>
-                        <span>Daily Pings</span>
+                        <span data-i18n="stat_2">Daily Pings</span>
                     </div>
                     <div class="stat">
                         <strong>0s</strong>
-                        <span>Latency</span>
+                        <span data-i18n="stat_3">Latency</span>
                     </div>
                 </div>
             </div>
@@ -59,24 +60,25 @@
                         <div class="chat-header">
                             <div class="back-arrow">←</div>
                             <div class="header-info">
-                                <h3>Crypto Alpha Leaks</h3>
-                                <span>15,402 members</span>
+                                <h3 data-i18n="chat_title">Crypto Alpha Leaks</h3>
+                                <span data-i18n="chat_members">15,402 members</span>
                             </div>
                         </div>
                         <div class="chat-area">
                             <div class="msg user">
                                 <span class="sender">Admin</span>
-                                <p>Guys? Is anyone seeing this?</p>
+                                <p data-i18n="chat_msg_1">Guys? Is anyone seeing this?</p>
                                 <span class="time">10:00 AM • Seen by 5</span>
                             </div>
 
                             <div class="divider">
-                                <span>Using VexBot 👇</span>
+                                <span data-i18n="chat_divider">Using VexBot 👇</span>
                             </div>
 
                             <div class="msg user active">
                                 <span class="sender">Admin</span>
-                                <p><span class="tag">@everyone</span> PUMP ALERT! 🚀 ETH is breaking out right now!</p>
+                                <p><span class="tag">@everyone</span> <span data-i18n="chat_msg_2">PUMP ALERT! 🚀 ETH is
+                                        breaking out right now!</span></p>
                                 <span class="time">10:05 AM • Seen by 8,402</span>
                             </div>
 
@@ -108,29 +110,91 @@
     </section>
 
     <!-- How It Works (Viral Loop) -->
-    <section class="how-it-works">
+    <section class="how-it-works" id="how-it-works">
         <div class="container">
-            <h2>The <span class="highlight">Viral Loop</span> Engine</h2>
+            <h2 data-i18n="steps_title">Get Started in <span class="highlight">3 Seconds</span></h2>
             <div class="steps-grid">
                 <div class="step-card">
                     <div class="step-num">01</div>
-                    <h3>Add to Group</h3>
-                    <p>Add VexBot to your group and make it an admin. It instantly creates a stealth database of your
-                        real members.</p>
+                    <h3 data-i18n="step_1_title">Add Bot</h3>
+                    <p data-i18n="step_1_desc">Add VexBot to your group from the link above.</p>
                 </div>
                 <div class="step-card">
                     <div class="step-num">02</div>
-                    <h3>Trigger It</h3>
-                    <p>Type <code>/everyone</code> or <code>@everyone</code>. The bot invisibly tags every single member
-                        in a split second.</p>
+                    <h3 data-i18n="step_2_title">Grant Access</h3>
+                    <p data-i18n="step_2_desc">Promote the bot to <strong>Admin</strong> so it can function.</p>
                 </div>
                 <div class="step-card">
                     <div class="step-num">03</div>
-                    <h3>Watch it Grow</h3>
-                    <p>Your members get notified. Activity spikes. They see how powerful it is and add it to
-                        <em>their</em> groups.
-                    </p>
+                    <h3 data-i18n="step_3_title">Mention</h3>
+                    <p data-i18n="step_3_desc">Just type <code>@everyone</code> in your chat. That’s it!</p>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <h2 data-i18n="features_title">Why VexBot?</h2>
+            <div class="steps-grid"> <!-- Reusing grid layout -->
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3 data-i18n="feat_1_title">Stealth Mode</h3>
+                    <p data-i18n="feat_1_desc">Notifications are sent silently. No messy lists of tagged names
+                        cluttering your chat.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌍</div>
+                    <h3 data-i18n="feat_2_title">Multi-Language</h3>
+                    <p data-i18n="feat_2_desc">Native support for <strong>English</strong> & <strong>Kurdish</strong>.
+                        The bot adapts to your group automatically.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3 data-i18n="feat_3_title">Group Insights</h3>
+                    <p data-i18n="feat_3_desc">Get real-time stats on your group's activity and growth.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Commands Section (Collapsible) -->
+    <section class="admin-section">
+        <div class="container">
+            <div class="admin-header" onclick="toggleAdmin()">
+                <h3 style="margin:0;" data-i18n="admin_title">🔧 Advanced Controls & Commands</h3>
+                <span>▼</span>
+            </div>
+            <div class="admin-content" id="admin-content">
+                <table class="cmd-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="tbl_cmd">Command</th>
+                            <th data-i18n="tbl_desc">Description</th>
+                            <th data-i18n="tbl_perm">Permission</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-label="Command"><code>/settings</code></td>
+                            <td data-label="Description" data-i18n="cmd_settings">Customize permissions (Admins Only vs
+                                Everyone) & Language.</td>
+                            <td data-label="Permission">Admin Only</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Command"><code>/stats</code></td>
+                            <td data-label="Description" data-i18n="cmd_stats">View member counts and group health.</td>
+                            <td data-label="Permission">Everyone</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Command"><code>/setup</code></td>
+                            <td data-label="Description" data-i18n="cmd_setup">Re-send the opt-in button if members
+                                missed it.</td>
+                            <td data-label="Permission">Admin Only</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </section>
@@ -138,9 +202,10 @@
     <!-- Final CTA -->
     <section class="cta-section">
         <div class="container">
-            <h2>Ready to go viral?</h2>
-            <p>Join 850+ communities using VexBot today.</p>
-            <a href="https://t.me/vex00Bot?startgroup=true" class="btn-primary large">Add to Telegram Free</a>
+            <h2 data-i18n="final_title">Ready to go viral?</h2>
+            <p data-i18n="final_sub">Join 850+ communities using VexBot today.</p>
+            <a href="https://t.me/vex00Bot?startgroup=true" class="btn-primary large" data-i18n="final_btn">Add to
+                Telegram Free</a>
         </div>
     </section>
 
@@ -149,13 +214,130 @@
             <div class="footer-content">
                 <div class="brand">⚡ VexBot</div>
                 <div class="links">
-                    <a href="https://t.me/Abdulhadi613">Support</a>
-                    <a href="#">Privacy</a>
-                    <a href="#">Terms</a>
+                    <a href="https://t.me/Abdulhadi613" data-i18n="footer_support">Support</a>
+                    <a href="#" data-i18n="footer_privacy">Privacy</a>
+                    <a href="#" data-i18n="footer_terms">Terms</a>
                 </div>
             </div>
         </div>
     </footer>
+
+    <!-- Logic -->
+    <script>
+        const translations = {
+            en: {
+                nav_add: "Add to Telegram ↗",
+                hero_pill: "🔥 Used by 850+ Communities",
+                hero_title: "Mention Everyone in Your <br><span class=\"highlight\">Telegram Group.</span> Instantly.",
+                hero_sub: "No more copy-pasting usernames. One command to alert all members effortlessly.",
+                hero_cta_bg: "Add to Telegram ⚡",
+                hero_cta_sec: "See How it Works ↓",
+                stat_1: "Activity Boost",
+                stat_2: "Daily Pings",
+                stat_3: "Latency",
+                chat_title: "Crypto Alpha Leaks",
+                chat_members: "15,402 members",
+                chat_msg_1: "Guys? Is anyone seeing this?",
+                chat_divider: "Using VexBot 👇",
+                chat_msg_2: "PUMP ALERT! 🚀 ETH is breaking out right now!",
+                steps_title: "Get Started in <span class=\"highlight\">3 Seconds</span>",
+                step_1_title: "Add Bot",
+                step_1_desc: "Add VexBot to your group from the link above.",
+                step_2_title: "Grant Access",
+                step_2_desc: "Promote the bot to <strong>Admin</strong> so it can function.",
+                step_3_title: "Mention",
+                step_3_desc: "Just type <code>@everyone</code> in your chat. That’s it!",
+                features_title: "Why VexBot?",
+                feat_1_title: "Stealth Mode",
+                feat_1_desc: "Notifications are sent silently. No messy lists of tagged names cluttering your chat.",
+                feat_2_title: "Multi-Language",
+                feat_2_desc: "Native support for <strong>English</strong> & <strong>Kurdish</strong>. The bot adapts to your group automatically.",
+                feat_3_title: "Group Insights",
+                feat_3_desc: "Get real-time stats on your group's activity and growth.",
+                admin_title: "🔧 Advanced Controls & Commands",
+                tbl_cmd: "Command",
+                tbl_desc: "Description",
+                tbl_perm: "Permission",
+                cmd_settings: "Customize permissions (Admins Only vs Everyone) & Language.",
+                cmd_stats: "View member counts and group health.",
+                cmd_setup: "Re-send the opt-in button if members missed it.",
+                final_title: "Ready to go viral?",
+                final_sub: "Join 850+ communities using VexBot today.",
+                final_btn: "Add to Telegram Free",
+                footer_support: "Support",
+                footer_privacy: "Privacy",
+                footer_terms: "Terms"
+            },
+            ku: {
+                nav_add: "زیادکردن بۆ تیلیگرام ↗",
+                hero_pill: "🔥 لەلایەن ٨٥٠+ گرووپەوە بەکاردێت",
+                hero_title: "بانگکردنی هەمووان لە <br><span class=\"highlight\">گرووپی تیلیگرام.</span> بە یەک چرکە.",
+                hero_sub: "ئیتر پێویست ناکات یەک بە یەک ناوی ئەندامەکان بنووسیت. تەنها یەک فەرمان بۆ ئاگادارکردنەوەی هەمووان.",
+                hero_cta_bg: "زیادکردن بۆ تیلیگرام ⚡",
+                hero_cta_sec: "چۆن کار دەکات؟ ↓",
+                stat_1: "زیادبوونی چالاکی",
+                stat_2: "ئاگانامەی ڕۆژانە",
+                stat_3: "دواکەوتن (Latency)",
+                chat_title: "گرووپی کریپتۆ و هەواڵ",
+                chat_members: "١٥,٤٠٢ ئەندام",
+                chat_msg_1: "هاوڕێیان؟ کەس ئەمە دەبینێت؟",
+                chat_divider: "بە بەکارهێنانی VexBot 👇",
+                chat_msg_2: "هەواڵی بەپەلە! 🚀 نرخی ETH بەرزبووەوە!",
+                steps_title: "دەستپێکردن لە <span class=\"highlight\">٣ چرکەدا</span>",
+                step_1_title: "زیادکردنی بۆت",
+                step_1_desc: "VexBot زیاد بکە بۆ گرووپەکەت لە ڕێگەی لینکەکەی سەرەوە.",
+                step_2_title: "پێدانی دەسەڵات",
+                step_2_desc: "بۆتەکە بکە بە <strong>Admin</strong> بۆ ئەوەی بتوانێت کار بکات.",
+                step_3_title: "بانگکردن",
+                step_3_desc: "تەنها بنووسە <code>@everyone</code> لە گرووپ. تەواو!",
+                features_title: "بۆچی VexBot؟",
+                feat_1_title: "دۆخی نادیار (Stealth)",
+                feat_1_desc: "ئاگانامەکان بە بێدەنگی دەنێردرێن. هیچ لیستێکی ناشرینی ناوەکان چاتەکە پڕ ناکاتەوە.",
+                feat_2_title: "فرە-زمان",
+                feat_2_desc: "پشتگیری تەواو بۆ <strong>ئینگلیزی</strong> و <strong>کوردی</strong>. بۆتەکە خۆی دەگونجێنێت.",
+                feat_3_title: "ئاماری گرووپ",
+                feat_3_desc: "ئاماری ڕاستەوخۆ دەربارەی چالاکی و گەشەی گرووپەکەت وەربگرە.",
+                admin_title: "🔧 فەرمانە پێشکەوتووەکان",
+                tbl_cmd: "فەرمان",
+                tbl_desc: "لێکدانەوە",
+                tbl_perm: "دەسەڵات",
+                cmd_settings: "دەستکاریکردنی مۆڵەتەکان (تەنها ئەدمین یان هەمووان) و زمان.",
+                cmd_stats: "بینینی ژمارەی ئەندامان و تەندروستی گرووپ.",
+                cmd_setup: "ناردنەوەی دوگمەی چالاککردن.",
+                final_title: "ئامادەیت بۆ گەشەکردن؟",
+                final_sub: "ئەمڕۆ پەیوەندی بکە بە ٨٥٠+ گرووپ کە VexBot بەکاردەهێنن.",
+                final_btn: "زیادکردن بۆ تیلیگرام بە خۆڕایی",
+                footer_support: "پشتیوانی",
+                footer_privacy: "تایبەتمەندی",
+                footer_terms: "مەرجەکان"
+            }
+        };
+
+        let currentLang = 'en';
+
+        function toggleLang() {
+            currentLang = currentLang === 'en' ? 'ku' : 'en';
+
+            // Toggle body class for RTL
+            if (currentLang === 'ku') {
+                document.body.classList.add('rtl');
+            } else {
+                document.body.classList.remove('rtl');
+            }
+
+            // Update texts
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang][key]) {
+                    el.innerHTML = translations[currentLang][key]; // innerHTML to allow <span> tags inside strings
+                }
+            });
+        }
+
+        function toggleAdmin() {
+            document.getElementById('admin-content').classList.toggle('active');
+        }
+    </script>
 
 </body>
 
