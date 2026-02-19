@@ -431,4 +431,19 @@ footer {
     .cta-group {
         align-items: center;
     }
+
+    /* Navbar Mobile Adjustments */
+    .navbar {
+        padding: 15px 20px;
+        gap: 15px;
+    }
+
+    .logo {
+        font-size: 1.2rem;
+    }
+
+    .nav-actions .btn-primary {
+        padding: 8px 15px;
+        font-size: 0.9rem;
+    }
 }
