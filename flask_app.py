@@ -1,12 +1,14 @@
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from telegram import Update
 from bot import create_application
 import asyncio
 from database import init_db
+import os
 
 # Initialize Flask
-app = Flask(__name__)
+# We point static_folder to 'website' so Flask knows where to look
+app = Flask(__name__, static_folder='website')
 
 # Initialize Database
 init_db()
@@ -17,7 +19,13 @@ bot_app = create_application()
 
 @app.route('/')
 def index():
-    return "Bot is running!"
+    # Serve the main landing page
+    return send_from_directory('website', 'index.html')
+
+@app.route('/style.css')
+def style():
+    # Serve the stylesheet
+    return send_from_directory('website', 'style.css')
 
 @app.route('/webhook', methods=['POST'])
 def webhook():
