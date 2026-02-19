@@ -59,7 +59,17 @@ logging.basicConfig(
     format="%(asctime)s | %(name)-18s | %(levelname)-7s | %(message)s",
     level=logging.INFO,
 )
-logger = logging.getLogger("bot")
+logger = logging.getLogger(__name__)
+
+# ===================================================================
+# Global State
+# ===================================================================
+from cachetools import TTLCache
+import time
+
+COOLDOWN_SECONDS = 300  # 5 Minutes
+# Stores (chat_id) -> timestamp of last allowed mention
+_COOLDOWN_CACHE = TTLCache(maxsize=1000, ttl=COOLDOWN_SECONDS)
 
 
 # ===================================================================
@@ -505,6 +515,24 @@ async def everyone_trigger(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> No
             return  # Silently ignore non-admins
     # If not admin_only, anyone can use it
 
+    # ---------------------------------------------------------------
+    # Cooldown Check (Only if not admin)
+    # ---------------------------------------------------------------
+    is_admin_user = await _is_admin(ctx.bot, chat.id, user.id)
+    if not is_admin_user:
+        last_used = _COOLDOWN_CACHE.get(chat.id)
+        if last_used:
+            # Check elapsed time (double check in case TTL hasn't fired yet)
+            remaining = COOLDOWN_SECONDS - (time.time() - last_used)
+            if remaining > 0:
+                mins = int(remaining // 60) + 1
+                if update.message:
+                    await update.message.reply_text(
+                        get_string(lang, "error_cooldown", minutes=mins),
+                        parse_mode="HTML"
+                    )
+                return
+
     # Extract custom text
     if update.message.text.startswith("/"):
         # Triggered by /everyone command
@@ -524,6 +552,10 @@ async def everyone_trigger(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> No
                 parse_mode="HTML",
             )
         return
+
+    # Mark cooldown if not admin
+    if not is_admin_user:
+        _COOLDOWN_CACHE[chat.id] = time.time()
 
     members = [
         {"user_id": r["user_id"], "username": r["username"], "first_name": r["first_name"]}

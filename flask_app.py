@@ -30,6 +30,13 @@ def style():
 @app.route('/webhook', methods=['POST'])
 def webhook():
     """Handle incoming Telegram updates."""
+    # Verify Secret Token
+    secret_token = request.headers.get("X-Telegram-Bot-Api-Secret-Token")
+    from config import SECRET_TOKEN
+    
+    if secret_token != SECRET_TOKEN:
+        return "Unauthorized", 403
+
     if request.method == "POST":
         async def process():
             # Using the application as a context manager ensures it's initialized
@@ -55,9 +62,10 @@ def set_webhook():
     webhook_url = f"{host_url}webhook"
     
     async def _set():
+        from config import SECRET_TOKEN
         # Initialize the bot for this operation
         async with bot_app:
-            await bot_app.bot.set_webhook(webhook_url)
+            await bot_app.bot.set_webhook(webhook_url, secret_token=SECRET_TOKEN)
             return await bot_app.bot.get_webhook_info()
 
     try:

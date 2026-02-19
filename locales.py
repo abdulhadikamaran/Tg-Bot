@@ -35,8 +35,12 @@ STRINGS = {
 
         # Errors
         "error_admin_only": (
-            "🚫 <b>دەستت پێ ناگات!</b>\n\n"
-            "⛔ تەنها ئەدمینەکان دەتوانن ئەم فەرمانە بەکاربهێنن."
+            "<b>⛔ تەنها ئەدمین</b>\n\n"
+            "تکایە داوا لە ئەدمین بکە."
+        ),
+        "error_cooldown": (
+            "⏳ <b>هێواش بە گوڵەکەم!</b>\n"
+            "ناتوانیت هەموو ئەندامان تاگ بکەیت بۆ ماوەی <b>{minutes} خولەک</b>."
         ),
         "error_group_only": (
             "🚫 <b>ئەم فەرمانە تەنها لە گرووپ کار دەکات.</b>\n\n"
@@ -55,14 +59,14 @@ STRINGS = {
             "ئەم بۆتە یارمەتیت دەدات هەموو ئەندامانی گرووپەکەت بانگ بکەیت بە یەک جار!\n"
             "بێ ئەوەی ناوی یەک بە یەکیان بنووسیت.\n\n"
             "✨ <b>تایبەتمەندیەکان:</b>\n"
-            "🔹 بانگکردنی هەمووان بە <code>@everyone</code>\n"
+            "🔹 بانگکردنی هەمووان بە /everyone\n"
             "🔹 دیاریکردنی دەسەڵات (تەنها ئەدمین یان هەمووان)\n"
             "🔹 خێرا و سەلامەت\n"
             "🔹 پشتگیری کوردی سۆرانی و ئینگلیزی\n\n"
             "🚀 <b>چۆن بەکاری بهێنم؟</b>\n"
             "1️⃣ بۆتەکە زیاد بکە بۆ گرووپەکەت\n"
             "2️⃣ بیکە بە ئەدمین (Admin)\n"
-            "3️⃣ بنووسە <code>@everyone</code> لە گرووپ!\n\n"
+            "3️⃣ بنووسە /everyone لە گرووپ!\n\n"
             "👇 <b>کلیک لە خوارەوە بکە بۆ زیادکردن:</b>"
         ),
 
@@ -70,17 +74,17 @@ STRINGS = {
         "help_text": (
             "📣 <b>لیستی فەرمانەکان</b>\n\n"
             "1️⃣ <b>بانگکردنی هەمووان</b>\n"
-            "<code>@everyone</code>\n\n"
+            "/everyone\n\n"
             "2️⃣ <b>ئاماری گرووپ</b>\n"
-            "<code>/stats</code>\n\n"
+            "/stats\n\n"
             "3️⃣ <b>ڕێکخستنی مۆڵەت و زمان</b>\n"
-            "<code>/settings</code>\n\n"
+            "/settings\n\n"
             "4️⃣ <b>دووبارە ناردنی دوگمەی تۆمارکردن</b>\n"
-            "<code>/setup</code>\n\n"
+            "/setup\n\n"
             "5️⃣ <b>لیستی ئەندامە تۆمارکراوەکان</b>\n"
-            "<code>/members</code>\n\n"
+            "/members\n\n"
             "6️⃣ <b>یارمەتی</b>\n"
-            "<code>/help</code>\n"
+            "/help\n"
         ),
 
         # Stats
@@ -103,7 +107,7 @@ STRINGS = {
 
         # Opt-in
         "optin_success": "✅ چالاک کرا!\n\nلە ئێستاوە ئاگاداریەکانی گرووپ وەردەگریت ✨",
-        "optin_already": "ℹ️ <b>تۆ پێشتر تۆمارکراویت!</b>",
+        "optin_already": "ℹ️ تۆ پێشتر تۆمارکراویت!",
 
         # Everyone
         "everyone_sent": "✅ ئاگاداری بۆ <b>{count}</b> ئەندام نێردرا",
@@ -142,8 +146,12 @@ STRINGS = {
 
         # Errors
         "error_admin_only": (
-            "🚫 <b>Access Denied!</b>\n\n"
-            "⛔ Only admins can use this command."
+            "<b>⛔ Admins Only</b>\n\n"
+            "Please ask an admin."
+        ),
+        "error_cooldown": (
+            "⏳ <b>Slow down!</b>\n"
+            "You can execute this command again in <b>{minutes} minutes</b>."
         ),
         "error_group_only": (
             "🚫 <b>This command only works in groups.</b>\n\n"
@@ -162,14 +170,14 @@ STRINGS = {
             "It helps you verify and mention all group members at once!\n"
             "Without manually typing usernames.\n\n"
             "✨ <b>Features:</b>\n"
-            "🔹 Mention everyone with <code>@everyone</code>\n"
+            "🔹 Mention everyone with /everyone\n"
             "🔹 Permission control (Admin only / Everyone)\n"
             "🔹 Fast & Safe\n"
             "🔹 Supports Kurdish & English\n\n"
             "🚀 <b>How to use?</b>\n"
             "1️⃣ Add bot to your group\n"
             "2️⃣ Promote to Admin\n"
-            "3️⃣ Type <code>@everyone</code> in the group!\n\n"
+            "3️⃣ Type /everyone in the group!\n\n"
             "👇 <b>Click below to add:</b>"
         ),
 
@@ -177,17 +185,17 @@ STRINGS = {
         "help_text": (
             "📣 <b>Command List</b>\n\n"
             "1️⃣ <b>Mention Everyone</b>\n"
-            "<code>@everyone</code>\n\n"
+            "/everyone\n\n"
             "2️⃣ <b>Group Statistics</b>\n"
-            "<code>/stats</code>\n\n"
+            "/stats\n\n"
             "3️⃣ <b>Settings (Language & Perms)</b>\n"
-            "<code>/settings</code>\n\n"
+            "/settings\n\n"
             "4️⃣ <b>Resend Opt-in Button</b>\n"
-            "<code>/setup</code>\n\n"
+            "/setup\n\n"
             "5️⃣ <b>List Tracked Members</b>\n"
-            "<code>/members</code>\n\n"
+            "/members\n\n"
             "6️⃣ <b>Help</b>\n"
-            "<code>/help</code>\n"
+            "/help\n"
         ),
 
         # Stats

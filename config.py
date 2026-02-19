@@ -16,6 +16,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 BOT_TOKEN: str = os.getenv("BOT_TOKEN", "")
+SECRET_TOKEN: str = os.getenv("SECRET_TOKEN", "default-secret-token-change-me")
 
 if not BOT_TOKEN:
     print("❌ ERROR: BOT_TOKEN is not set. Create a .env file with your token.")
