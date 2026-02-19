@@ -47,6 +47,7 @@ from database import (
     set_admin_only,
     set_group_language,
     upsert_member,
+    upsert_members_batch,
 )
 from mention import send_mentions
 from locales import get_string
@@ -160,10 +161,15 @@ async def bot_added_to_group(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> 
         # Fetch and store admins
         try:
             admins = await ctx.bot.get_chat_administrators(chat_id)
+            admin_data = []
             for admin in admins:
                 user = admin.user
                 if not user.is_bot:
-                    upsert_member(user.id, chat_id, user.username, user.first_name)
+                    admin_data.append((user.id, chat_id, user.username, user.first_name))
+            
+            if admin_data:
+                upsert_members_batch(admin_data)
+                
             logger.info("Stored %d admins for chat %s", len(admins), chat_id)
         except Exception as e:
             logger.error("Could not fetch admins: %s", e)
@@ -644,10 +650,16 @@ async def track_new_member(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> No
         chat = update.effective_chat
         if chat is None:
             return
+        
+        # Collect valid new members
+        new_members = []
         for user in update.message.new_chat_members:
             if not user.is_bot:
-                upsert_member(user.id, chat.id, user.username, user.first_name)
-                logger.info("Joined: %s (%s) in chat %s", user.first_name, user.id, chat.id)
+                new_members.append((user.id, chat.id, user.username, user.first_name))
+        
+        if new_members:
+            upsert_members_batch(new_members)
+            logger.info("Batch joined: %d users in chat %s", len(new_members), chat.id)
 
 
 async def track_left_member(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
