@@ -629,10 +629,10 @@ async def track_message(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     user = update.effective_user
     if chat is None or user is None or user.is_bot:
         return
-    if chat.type == "private":
-        return
-
+    # Filter already handles private chats, but safe to keep or remove.
+    # We'll just upsert.
     upsert_member(user.id, chat.id, user.username, user.first_name)
+    logger.debug("Passive collection: %s in %s", user.id, chat.id)
 
 
 # ===================================================================
